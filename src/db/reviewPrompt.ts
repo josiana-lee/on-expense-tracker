@@ -1,4 +1,5 @@
 import { isNative } from '../lib/platform';
+import { track } from '../lib/analytics';
 import { requestPlayReview } from '../lib/playReview';
 import { db } from './db';
 
@@ -74,6 +75,7 @@ export async function maybeAskForReview(opts?: {
        표시를 남기지 않으니 다음 저장 때 다시 본다. */
     if (globalThis.document?.visibilityState === 'hidden') return false;
     markAsked(now);
+    track('Review Prompt Shown', {});
     await launch().catch(() => {});
     return true;
   } finally {

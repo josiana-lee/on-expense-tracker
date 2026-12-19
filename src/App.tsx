@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { TabBar, TABS, type TabId } from './components/TabBar';
+import { track } from './lib/analytics';
 import { isNative } from './lib/platform';
 import { handleBack } from './shell/useBackHandler';
 import { useReminderScheduler } from './hooks/useReminderScheduler';
@@ -81,6 +82,7 @@ export function App() {
    *  main.tsx가 data-native를 붙이는 것과 같은 자리다. */
   useEffect(() => {
     document.documentElement.dataset.tab = tab;
+    track('Tab Viewed', { tab });
   }, [tab]);
 
   const known =

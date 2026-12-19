@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { db } from './db/db';
 import { bootstrap } from './db/seed';
+import { initAnalytics } from './lib/analytics';
 import { isNative } from './lib/platform';
 import './styles/base.css';
 
@@ -103,6 +104,8 @@ bootstrap()
         <App />
       </StrictMode>,
     );
+    /* 화면을 먼저 띄우고 깨운다. 키가 없거나 사용자가 껐으면 아무것도 하지 않는다(lib/analytics.ts). */
+    initAnalytics();
   })
   .catch((err: unknown) => {
     const name = err instanceof Error ? err.name : '';

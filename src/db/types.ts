@@ -215,8 +215,8 @@ export interface SettingsRecord {
    *  설정 행에는 없으므로 optional이고, 읽는 쪽에서 기본값을 준다. */
   colorTheme?: ColorTheme;
   /** 외화 환산에 쓸 환율을 인터넷에서 받아도 되는가. **없으면 아직 안 물어본 것**이고(처음 외화
-   *  칩을 누를 때 묻는다), true는 허용, false는 직접 입력만 쓴다. 이 앱이 인터넷에 접속하는
-   *  유일한 자리라서 사용자가 정하게 한다 — db/fxRates.ts 참고. 이 기능이 생기기 전의 설정
+   *  칩을 누를 때 묻는다), true는 허용, false는 직접 입력만 쓴다. 환율 조회와 사용 통계(lib/analytics.ts)가
+   *  인터넷에 접속하는 두 자리라 각자 사용자가 정하게 한다 — db/fxRates.ts 참고. 이 기능이 생기기 전의 설정
    *  행에는 없으므로 optional이다. */
   fxLookup?: boolean;
   budgetAlertThresholds: number[];

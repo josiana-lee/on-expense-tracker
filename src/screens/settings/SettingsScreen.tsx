@@ -4,6 +4,8 @@ import { Toast } from '../../components/Toast';
 import { APP_INFO } from '../../data/appInfo';
 import { emailBackup, icloudBackup } from '../../db/backup';
 import { exportExpensesCsv } from '../../db/exportCsv';
+import { setAnalyticsEnabled, track } from '../../lib/analytics';
+import { useAnalyticsEnabled } from '../../hooks/useAnalyticsEnabled';
 import type { ParsedRestore } from '../../db/restore';
 import { parseBackupFile, RestoreFormatError } from '../../db/restore';
 import { db } from '../../db/db';
@@ -70,12 +72,14 @@ export function SettingsScreen({ onManageCards }: Props) {
   const restoreCopy = useRestoreCopy();
   const [restoreUndo, setRestoreUndo] = useState<{ fresh: boolean } | null>(null);
   const backupOverdue = useBackupOverdue();
+  const analyticsEnabled = useAnalyticsEnabled();
 
   const exportCsv = () => {
     csvExport.guard(async () => {
       try {
         const count = await exportExpensesCsv();
         flash(count === 0 ? '내보낼 기록이 없어' : `${count}건을 CSV로 내보냈어`);
+        if (count > 0) track('CSV Exported', {});
       } catch {
         flash('내보내지 못했어. 다시 시도해줘');
       }
@@ -86,6 +90,7 @@ export function SettingsScreen({ onManageCards }: Props) {
     icloudExport.guard(async () => {
       try {
         const { rows, result } = await icloudBackup();
+        if (rows > 0 && result !== 'cancelled') track('Backup Exported', { method: 'file' });
         if (rows === 0) flash('백업할 데이터가 없어');
         else if (result === 'shared') flash('백업 파일을 넘겼어. 저장됐는지 확인해줘');
         else if (result === 'downloaded') flash('백업 파일을 저장했어');
@@ -101,6 +106,7 @@ export function SettingsScreen({ onManageCards }: Props) {
       try {
         const rows = await emailBackup();
         flash(rows === 0 ? '백업할 데이터가 없어' : '백업 파일을 준비했어. 이메일 앱에서 보내줘');
+        if (rows > 0) track('Backup Exported', { method: 'email' });
       } catch {
         flash('백업 파일을 만들지 못했어. 다시 시도해줘');
       }
@@ -257,7 +263,7 @@ export function SettingsScreen({ onManageCards }: Props) {
           </span>
         </button>
 
-        {/* 이 앱이 인터넷에 접속하는 유일한 자리라서 스위치를 따로 둔다. 처음 외화 칩을 누를 때 묻는
+        {/* 사용자 손으로 인터넷에 접속하는 자리라서 스위치를 따로 둔다(나머지 하나는 아래 사용 통계). 처음 외화 칩을 누를 때 묻는
             (`fxLookup`이 없을 때) 그 답을 여기서 언제든 바꾼다. 꺼 두면 접속하지 않고 환율을 직접
             입력한다. */}
         <div className={styles.row} style={{ cursor: 'default' }}>
@@ -269,8 +275,30 @@ export function SettingsScreen({ onManageCards }: Props) {
             type="button"
             role="switch"
             aria-checked={settings?.fxLookup === true}
-            onClick={() => updateSettings({ fxLookup: settings?.fxLookup !== true })}
+            onClick={() => {
+              const enabled = settings?.fxLookup !== true;
+              void updateSettings({ fxLookup: enabled });
+              track('Fx Lookup Changed', { enabled });
+            }}
             className={`${styles.switch} ${settings?.fxLookup === true ? styles.switchOn : ''}`}
+          >
+            <span className={styles.knob} />
+          </button>
+        </div>
+
+        {/* 사용 통계(lib/analytics.ts). 기록 내용은 보내지 않지만 인터넷으로 나가는 두 번째 자리라 환율
+            스위치 바로 아래에 같은 모양으로 둔다. 기본은 켜짐, 끄면 그 순간부터 아무것도 보내지 않는다. */}
+        <div className={styles.row} style={{ cursor: 'default' }}>
+          <div className={styles.rowLabel}>
+            사용 통계 보내기
+            <span className={styles.rowSub}>앱을 고치는 데 쓸 사용 기록만 보내요. 금액·메모는 안 보내요</span>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={analyticsEnabled}
+            onClick={() => setAnalyticsEnabled(!analyticsEnabled)}
+            className={`${styles.switch} ${analyticsEnabled ? styles.switchOn : ''}`}
           >
             <span className={styles.knob} />
           </button>

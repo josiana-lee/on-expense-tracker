@@ -20,6 +20,7 @@
     "android:aab": "scripts/android-build.sh bundleRelease"
   },
   "dependencies": {
+    "@amplitude/analytics-browser": "^2.55.1",
     "@capacitor/android": "^8.5.3",
     "@capacitor/app": "^8.1.1",
     "@capacitor/core": "^8.5.3",

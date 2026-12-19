@@ -11,6 +11,7 @@ import { rememberCategoryPayment } from '../db/categories';
 import { parseDateStr } from '../db/date';
 import { addExpense, deleteExpense, updateExpense } from '../db/expenses';
 import { askForReviewSoon } from '../db/reviewPrompt';
+import { categoryLabel, track } from '../lib/analytics';
 import {
   InstallmentRangeError,
   addInstallment,
@@ -335,10 +336,22 @@ export function EntrySheet({ record, date, onClose, onDone }: Props) {
             at: stampFor(pickedDate),
           });
           onDone(`${months}개월 할부로 저장했어!`);
+          track('Entry Saved', {
+            category: categoryLabel(common.categoryId),
+            installment: true,
+            has_memo: Boolean(common.memo?.trim()),
+            source: 'sheet',
+          });
           askForReviewSoon();
         } else {
           await addExpense({ ...common, amount: Number(amount), at: stampFor(pickedDate) });
           onDone(`${won(amount)}원 저장했어!`);
+          track('Entry Saved', {
+            category: categoryLabel(common.categoryId),
+            installment: false,
+            has_memo: Boolean(common.memo?.trim()),
+            source: 'sheet',
+          });
           /* 새 기록일 때만. 고치기·할부 다시 나누기는 위 분기들이라 여기 오지 않는다(db/reviewPrompt.ts). */
           askForReviewSoon();
         }

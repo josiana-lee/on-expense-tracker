@@ -119,6 +119,14 @@ Android Studio는 없지만 커맨드라인 빌드에는 필요 없다.
 - [ ] 브랜드 자산을 건드렸다면 `pnpm android:icons`
 - [ ] `pnpm android:aab` (내부적으로 build + cap sync까지 한다)
 
+## 1.7.0 — 사용 통계(Amplitude)
+
+- [ ] `.env.local`에 `VITE_AMPLITUDE_API_KEY` 넣고 빌드 (없으면 통계를 보내지 않는 빌드가 된다)
+- [ ] `node scripts/build-policy.mjs --date=<게시일> --out=...`로 방침 재생성 후 jdb-labs-policies에 푸시. **업데이트 심사 전에** 올린다
+- [ ] Play Console 데이터 보안 양식: "데이터를 수집하지 않음"을 풀고 앱 활동(앱 상호작용), 기기 또는 기타 ID를 수집함 · 공유 안 함 · 전송 중 암호화 · 선택 해제 가능 · 목적 분석으로
+- [ ] Amplitude 프로젝트 설정의 데이터 보관 기간을 방침 제6조(2년)와 맞추기
+- [ ] 실기기에서 설정 › 사용 통계 보내기를 끄고 켜 보며 Amplitude 실시간 화면에 이벤트가 멈추고 다시 들어오는지 확인
+
 ## 출시 이후 — 광고
 
 애드핏은 **실제 스토어 URL이 있어야** 안드로이드 매체를 등록할 수 있다.

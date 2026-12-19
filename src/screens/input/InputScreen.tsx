@@ -14,6 +14,7 @@ import { rememberCategoryPayment } from '../../db/categories';
 import { fmt } from '../../db/date';
 import { addExpense } from '../../db/expenses';
 import { askForReviewSoon } from '../../db/reviewPrompt';
+import { categoryLabel, track } from '../../lib/analytics';
 import {
   InstallmentRangeError,
   addInstallment,
@@ -238,6 +239,13 @@ export function InputScreen() {
         flash(
           months > 1 ? `${months}개월 할부로 저장했어!` : `${won(amount)}원 저장했어!`,
         );
+        /* 금액·메모 내용은 보내지 않는다. 무엇을 보내는지는 lib/analytics.ts에 적혀 있다. */
+        track('Entry Saved', {
+          category: categoryLabel(common.categoryId),
+          installment: months > 1,
+          has_memo: Boolean(common.memo?.trim()),
+          source: 'input',
+        });
         /* 처음 쓴 지 일주일이 지났으면 Play 리뷰 창을 한 번 띄운다(db/reviewPrompt.ts). 기다리지 않는다. */
         askForReviewSoon();
         setAmount('');
